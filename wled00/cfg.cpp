@@ -181,8 +181,8 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
   CJSON(cctICused, hw_led["ic"]);
   uint8_t cctBlending = hw_led["cb"] | Bus::getCCTBlend();
   Bus::setCCTBlend(cctBlending);
-  unsigned targetFPS = hw_led["fps"] | WLED_FPS;
-  strip.setTargetFps(targetFPS); //unlimited if 0, default 42 FPS
+  unsigned targetFPS = hw_led["fps"] | WLED_DEFAULT_FPS;
+  strip.setTargetFps(targetFPS); //unlimited if 0, default WLED_DEFAULT_FPS
 
   #ifndef WLED_DISABLE_2D
   // 2D Matrix Settings
@@ -273,6 +273,7 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
                   "The default pin list defined in DATA_PINS does not match the pin requirements for the default buses defined in LED_TYPES");
 
     unsigned pinsIndex = 0;
+    unsigned nextStart = 0;
     for (unsigned i = 0; i < WLED_MAX_BUSSES; i++) {
       uint8_t defPin[OUTPUT_MAX_PINS];
       // if we have less types than requested outputs and they do not align, use last known type to set current type
@@ -332,10 +333,11 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
 
       // if we have less counts than pins and they do not align, use last known count to set current count
       unsigned count = defCounts[(i < defNumCounts) ? i : defNumCounts -1];
-      unsigned start = 0;
+      unsigned start = nextStart;
       // analog always has length 1
       if (Bus::isPWM(dataType) || Bus::isOnOff(dataType)) count = 1;
-      busConfigs.emplace_back(dataType, defPin, start, count, DEFAULT_LED_COLOR_ORDER, false, 0, RGBW_MODE_MANUAL_ONLY, 0, LED_MILLIAMPS_DEFAULT, ABL_MILLIAMPS_DEFAULT, 0); // driver=0 (RMT default)
+      nextStart += count;
+      busConfigs.emplace_back(dataType, defPin, start, count, DEFAULT_LED_COLOR_ORDER, false, 0, RGBW_MODE_MANUAL_ONLY, 0, LED_MILLIAMPS_DEFAULT, 0, 0); // driver=0 (RMT default), global ABL
       doInitBusses = true;  // finalization done in beginStrip()
     }
   }

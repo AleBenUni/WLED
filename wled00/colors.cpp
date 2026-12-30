@@ -650,14 +650,28 @@ uint16_t approximateKelvinFromRGB(uint32_t rgb) {
 uint8_t NeoGammaWLEDMethod::gammaT[256];
 uint8_t NeoGammaWLEDMethod::gammaT_inv[256];
 
-// re-calculates & fills gamma tables
+// re-calculates & fills gamma tables using sRGB transfer function (IEC 61966-2-1)
 void NeoGammaWLEDMethod::calcGammaTable(float gamma)
 {
-  float gamma_inv = 1.0f / gamma; // inverse gamma
+  if (gamma <= 1.01f) {
+    for (size_t i = 0; i < 256; i++) {
+      gammaT[i] = i;
+      gammaT_inv[i] = i;
+    }
+    return;
+  }
+  constexpr float srgbExp = 2.4f;
+  constexpr float srgbInvExp = 1.0f / srgbExp;
   for (size_t i = 1; i < 256; i++) {
-    gammaT[i] = (int)(powf((float)i / 255.0f, gamma) * 255.0f + 0.5f);
-    gammaT_inv[i] = (int)(powf(((float)i - 0.5f) / 255.0f, gamma_inv) * 255.0f + 0.5f);
-    //DEBUG_PRINTF_P(PSTR("gammaT[%d] = %d gammaT_inv[%d] = %d\n"), i, gammaT[i], i, gammaT_inv[i]);
+    float x = (float)i / 255.0f;
+    float y = (x <= 0.04045f) ? (x / 12.92f) : powf((x + 0.055f) / 1.055f, srgbExp);
+    int val = (int)(y * 255.0f + 0.5f);
+    gammaT[i] = (uint8_t)(val > 255 ? 255 : (val < 0 ? 0 : val));
+
+    float yi = ((float)i - 0.5f) / 255.0f;
+    float xi = (yi <= 0.0031308f) ? (12.92f * yi) : (1.055f * powf(yi, srgbInvExp) - 0.055f);
+    int inv = (int)(xi * 255.0f + 0.5f);
+    gammaT_inv[i] = (uint8_t)(inv > 255 ? 255 : (inv < 0 ? 0 : inv));
   }
   gammaT[0] = 0;
   gammaT_inv[0] = 0;

@@ -45,9 +45,9 @@ static uint32_t last_seq = UINT32_MAX;
 static int brightnessBeforeNightMode = NIGHT_MODE_DEACTIVATED;
 static int16_t ESPNowButton = -1; // set in callback if new button value is received
 
-// Pulled from the IR Remote logic but reduced to 10 steps with a constant of 3
+// 12 logarithmic perceptual brightness steps tuned for sRGB (min 7 ensures non-zero output even with Gamma brightness ON)
 static const byte brightnessSteps[] PROGMEM = {
-  6, 9, 14, 22, 33, 50, 75, 113, 170, 255
+  7, 11, 16, 23, 33, 47, 66, 92, 127, 169, 212, 255
 };
 constexpr size_t numBrightnessSteps = sizeof(brightnessSteps) / sizeof(byte);
 
@@ -225,7 +225,7 @@ void handleRemote() {
       case WIZMOTE_BUTTON_FIVE           : presetWithFallback(5, FX_MODE_CANDLE,        0); break;
       case WIZMOTE_BUTTON_SIX            : presetWithFallback(6, FX_MODE_RANDOM_COLOR,  0); break;
       case WIZMOTE_BUTTON_SEVEN          : presetWithFallback(7, FX_MODE_FADE,          0); break;
-      case WIZMOTE_BUTTON_NIGHT          : activateNightMode();                             break;
+      case WIZMOTE_BUTTON_NIGHT          : presetWithFallback(5, FX_MODE_STATIC,        0); break;
       case WIZMOTE_BUTTON_BRIGHT_UP      : brightnessUp();                                  break;
       case WIZMOTE_BUTTON_BRIGHT_DOWN    : brightnessDown();                                break;
       case WIZ_SMART_BUTTON_ON           : setOn();                                         break;

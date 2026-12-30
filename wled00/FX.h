@@ -59,6 +59,9 @@ extern byte realtimeMode;           // used in getMappedPixelIndex()
 
 /* Not used in all effects yet */
 #define WLED_FPS         42
+#ifndef WLED_DEFAULT_FPS
+#define WLED_DEFAULT_FPS WLED_FPS
+#endif
 #define FRAMETIME_FIXED  (1000/WLED_FPS)
 #define FRAMETIME        strip.getFrameTime()
 #if defined(ARDUINO_ARCH_ESP32) && !defined(CONFIG_IDF_TARGET_ESP32C3) && !defined(CONFIG_IDF_TARGET_ESP32S2)
@@ -843,9 +846,9 @@ class WS2812FX {
       _brightness(DEFAULT_BRIGHTNESS),
       _length(DEFAULT_LED_COUNT),
       _transitionDur(750),
-      _frametime(FRAMETIME_FIXED),
-      _cumulativeFps(WLED_FPS << FPS_CALC_SHIFT),
-      _targetFps(WLED_FPS),
+      _frametime(1000 / WLED_DEFAULT_FPS),
+      _cumulativeFps(WLED_DEFAULT_FPS << FPS_CALC_SHIFT),
+      _targetFps(WLED_DEFAULT_FPS),
       _isServicing(false),
       _isOffRefreshRequired(false),
       _hasWhiteChannel(false),

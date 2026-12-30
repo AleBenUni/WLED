@@ -390,8 +390,14 @@ WLED_GLOBAL uint8_t txPower _INIT(WIFI_POWER_19_5dBm);
 #endif
 
 // LED CONFIG
-WLED_GLOBAL bool turnOnAtBoot _INIT(true);                // turn on LEDs at power-up
-WLED_GLOBAL byte bootPreset   _INIT(0);                   // save preset to load after power-up
+#ifndef WLED_TURN_ON_AT_BOOT
+  #define WLED_TURN_ON_AT_BOOT true
+#endif
+#ifndef WLED_BOOT_PRESET
+  #define WLED_BOOT_PRESET 0
+#endif
+WLED_GLOBAL bool turnOnAtBoot _INIT(WLED_TURN_ON_AT_BOOT); // turn on LEDs at power-up
+WLED_GLOBAL byte bootPreset   _INIT(WLED_BOOT_PRESET);     // save preset to load after power-up
 
 #ifdef WLED_USE_IC_CCT
 WLED_GLOBAL bool cctICused          _INIT(true);  // CCT IC used (Athom 15W bulbs)

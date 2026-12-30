@@ -122,6 +122,16 @@ void stateUpdated(byte callMode) {
   // notify usermods of state change
   UsermodManager::onStateChange(callMode);
 
+#ifdef WLED_SOFTSTART_MS
+  if (briOld == 0 && bri > 1 && strip.getTransition() == 0 && callMode != CALL_MODE_INIT) {
+    strip.setTransition(WLED_SOFTSTART_MS);
+    jsonTransitionOnce = true;
+    briOld = 1;
+    briT = 1;
+    applyBri();
+  }
+#endif
+
   if (strip.getTransition() == 0) {
     jsonTransitionOnce = false;
     transitionActive = false;

@@ -1,0 +1,4 @@
+{
+  "name": "Thermal_Monitor",
+  "build": { "libArchive": false }
+}
